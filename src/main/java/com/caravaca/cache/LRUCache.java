@@ -1,8 +1,6 @@
 package com.caravaca.cache;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class LRUCache<K, V> {
@@ -27,7 +25,7 @@ public class LRUCache<K, V> {
     }
 
     public void put(K key, V value){
-        //existing key
+
         if(map.containsKey(key)){
             Node<K,V> node = map.get(key);
             node.value = value;
@@ -35,13 +33,13 @@ public class LRUCache<K, V> {
             addFirst(node);
             return;
         }
-        //new key, no space
+
         if(map.size() >= capacity){
             Node<K,V> oldNode = tail.prev;
             remove(oldNode);
             map.remove(oldNode.key);
         }
-        //new key, there's space
+
         Node<K,V> node = new Node<>(key, value);
         map.put(key, node);
         addFirst(node);
@@ -51,6 +49,7 @@ public class LRUCache<K, V> {
 
         if(!map.containsKey(key)){
             return null;
+
         }else{
             Node<K,V> node = map.get(key);
             remove(node);
@@ -59,14 +58,14 @@ public class LRUCache<K, V> {
         }
     }
 
-    public void addFirst(Node<K,V> node){
+    private void addFirst(Node<K,V> node){
         node.prev = head;
         node.next = head.next;
         head.next.prev = node;
         head.next = node;
     }
 
-    public void remove(Node<K,V> node){
+    private void remove(Node<K,V> node){
         node.prev.next = node.next;
         node.next.prev = node.prev;
     }
