@@ -30,6 +30,23 @@ La lista doblemente enlazada mantiene el orden cronológico registrando la fresc
 
 Ambas operaciones, `get` y `put`, se ejecutan en O(1) porque el HashMap localiza el nodo de forma inmediata y la lista doblemente enlazada lo reubica o expulsa modificando solo unos pocos punteros, sin importar el tamaño de la caché.
 
+## Concurrencia
+
+La versión de un solo hilo asume que solo un hilo la usa, así que sus operaciones no están protegidas contra accesos simultáneos. Por lo tanto se corrompería si hubiera más de un hilo entrando a la vez, haciendo `put` o `get`. Con diferentes hilos se intercalarían las operaciones y se perderían punteros y la lista no mantendría la estructura.
+
+**Solución: `synchronized`**
+`synchronized` solo permite un solo hilo dentro de get/put/size a la vez. Los tres métodos que deben ser `synchronized` son: `get()`, `put()` y `size()`.
+Los métodos `get()` y `put()` contienen los métodos `addFirst()` y `remove()`, como son métodos que manejan la interacción de los punteros con los nodos dando la lógica del orden de integración y expulsión, deben de realizarse de forma completa sin que otro hilo se intercale.
+`put()` toca el map y la lista, y ambas deben moverse juntas; si solo protegieras `remove()`, dos hilos podrían intercalarse entre `remove()` y `addFirst()` dentro del mismo `put()` y corromper igual.
+El método `size()` lo necesita porque un hilo podría leer `map.size()` mientras otro está en mitad de un `put()`, con el map y la lista en estados que no cuadran momentáneamente. Como lee un estado compartido, no puede ser mutado mientras se lee.
+
+
+**Por qué no un ReadWriteLock**
+Un ReadWriteLock permite varios lectores simultáneos porque las lecturas no modifican nada. Pero en este caso `get()` modifica moviendo un nodo al frente. Dos `get()` concurrentes corromperían la lista igual que dos `put()`. Por eso el método `get()` necesitaría el lock de escritura, y entonces ReadWriteLock no aporta ninguna ventaja frente a `synchronized`.
+
+**Limitación conocida**
+`synchronized` serializa todo el acceso, así que con N hilos solo uno trabaja a la vez. La caché es correcta, pero no aprovecha el paralelismo disponible.
+
 ## Cómo ejecutar
 
 ​```bash
