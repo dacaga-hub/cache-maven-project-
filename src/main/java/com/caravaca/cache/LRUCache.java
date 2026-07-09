@@ -24,7 +24,7 @@ public class LRUCache<K, V> {
         tail.prev = head;
     }
 
-    public void put(K key, V value){
+    public synchronized void put(K key, V value){
 
         if(map.containsKey(key)){
             Node<K,V> node = map.get(key);
@@ -45,7 +45,7 @@ public class LRUCache<K, V> {
         addFirst(node);
     }
 
-    public V get(K key){
+    public synchronized V get(K key){
 
         if(!map.containsKey(key)){
             return null;
@@ -56,6 +56,10 @@ public class LRUCache<K, V> {
             addFirst(node);
             return node.value;
         }
+    }
+
+    public synchronized int size(){
+        return map.size();
     }
 
     private void addFirst(Node<K,V> node){
